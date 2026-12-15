@@ -5,16 +5,20 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import MateruniMap from "@/components/MateruniMap";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Coffee, Compass, Droplets, Globe2,
+  ArrowDown, ArrowRight, ArrowUpRight, Coffee, Compass, Download, Droplets, Globe2,
   Home as HomeIcon, MapPin, Menu, Mountain, MoveUpRight, Pause, Play, Trees, Volume2, VolumeX, X,
 } from "lucide-react";
 
 type Language = "sw" | "en";
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+};
 
 const translations = {
   sw: {
     navLabel: "Menyu kuu", home: "Mwanzo", waterfall: "Maporomoko", explore: "Gundua", stories: "Simulizi",
-    plan: "Mahali pa Materuni", closeMenu: "Funga menyu", openMenu: "Fungua menyu", switchLanguage: "Badili lugha", viewLandscape: "Tazama mandhari",
+    plan: "Mahali pa Materuni", installApp: "Sakinisha app", installTitle: "Materuni kwenye kifaa chako", installHelp: "Kwenye Chrome ya Android fungua menyu ⋮ kisha uchague ‘Sakinisha app’ au ‘Ongeza kwenye skrini ya mwanzo’. Kwenye iPhone, bonyeza Share kisha ‘Add to Home Screen’. Kwenye kompyuta, tumia alama ya kusakinisha iliyo karibu na anwani ya tovuti.", installClose: "Nimeelewa", closeMenu: "Funga menyu", openMenu: "Fungua menyu", switchLanguage: "Badili lugha", viewLandscape: "Tazama mandhari",
     place: "MAHALI PA KUHISI", region: "KILIMANJARO · TANZANIA",
     pauseSlides: "Sitisha mabadiliko ya picha", playSlides: "Endeleza mabadiliko ya picha",
     heroDetailAlt: "Maji ya Materuni yakishuka kwenye miamba ya msitu.", heroCoffeeAlt: "Kahawa ya Materuni ikikaangwa juu ya moto.", heroHighlandsAlt: "Maua ya porini yakichanua mbele ya Kilimanjaro karibu na Materuni.", heroVillageAlt: "Nyumba na bustani za kijiji cha Materuni zikiwa katikati ya kijani.",
@@ -59,7 +63,7 @@ const translations = {
   },
   en: {
     navLabel: "Main navigation", home: "Discover", waterfall: "Waterfall", explore: "Explore", stories: "Stories",
-    plan: "Where is Materuni?", closeMenu: "Close menu", openMenu: "Open menu", switchLanguage: "Switch language", viewLandscape: "View the landscape",
+    plan: "Where is Materuni?", installApp: "Install app", installTitle: "Materuni on your device", installHelp: "On Android Chrome, open the ⋮ menu and choose ‘Install app’ or ‘Add to Home screen’. On iPhone, tap Share, then ‘Add to Home Screen’. On desktop, use the install icon beside the website address.", installClose: "Got it", closeMenu: "Close menu", openMenu: "Open menu", switchLanguage: "Switch language", viewLandscape: "View the landscape",
     place: "A PLACE TO FEEL", region: "KILIMANJARO · TANZANIA",
     pauseSlides: "Pause image changes", playSlides: "Resume image changes",
     heroDetailAlt: "Materuni water spilling over forest rocks.", heroCoffeeAlt: "Materuni coffee roasting over a fire.", heroHighlandsAlt: "Wildflowers growing in the foreground with Kilimanjaro beyond Materuni.", heroVillageAlt: "Homes and gardens in Materuni village, surrounded by greenery.",
@@ -117,6 +121,9 @@ export default function Home() {
   const [heroIndex, setHeroIndex] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
   const [heroHovered, setHeroHovered] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const [isInstalled, setIsInstalled] = useState(false);
   const filmRef = useRef<HTMLVideoElement>(null);
   const reduceMotion = useReducedMotion();
   const t = translations[language];
@@ -172,6 +179,42 @@ export default function Home() {
     document.documentElement.lang = language;
     window.localStorage.setItem("materuni-language", language);
   }, [language]);
+
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
+    }
+    const standalone = window.matchMedia("(display-mode: standalone)").matches ||
+      ("standalone" in navigator && Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
+    setIsInstalled(standalone);
+    const onInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setIsInstalled(true);
+      setInstallPrompt(null);
+      setInstallHelpOpen(false);
+    };
+    window.addEventListener("beforeinstallprompt", onInstallPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onInstallPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  const installMateruni = async () => {
+    if (!installPrompt) {
+      setInstallHelpOpen(true);
+      return;
+    }
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    setInstallPrompt(null);
+    if (choice.outcome === "accepted") setIsInstalled(true);
+    else setInstallHelpOpen(true);
+  };
 
   useEffect(() => {
     if (reduceMotion || heroPaused || heroHovered) return;
@@ -231,6 +274,7 @@ export default function Home() {
           <div className="language-toggle" role="group" aria-label={t.switchLanguage}>
             {(["sw", "en"] as const).map((locale) => <button key={locale} type="button" aria-pressed={language === locale} onClick={() => setLocale(locale)}>{locale.toUpperCase()}</button>)}
           </div>
+          {!isInstalled && <button className="header-install" type="button" onClick={() => void installMateruni()}><Download size={15} />{t.installApp}</button>}
           <a className="header-cta" href="#visit">{t.plan} <ArrowUpRight size={15} /></a>
           <button className="menu-toggle" aria-label={menuOpen ? t.closeMenu : t.openMenu} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
@@ -239,8 +283,21 @@ export default function Home() {
       <AnimatePresence>
         {menuOpen && <motion.nav className="mobile-menu" initial={reduceMotion ? false : { opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.28 }} aria-label={t.navLabel}>
           {nav.map(([label, href], i) => <a key={href} href={href} onClick={() => setMenuOpen(false)}><span>0{i + 1}</span>{label}<ArrowUpRight size={18} /></a>)}
+          {!isInstalled && <button className="mobile-install" type="button" onClick={() => { setMenuOpen(false); void installMateruni(); }}><Download size={17} />{t.installApp}<ArrowUpRight size={17} /></button>}
           <a className="mobile-plan" href="#visit" onClick={() => setMenuOpen(false)}>{t.plan} <ArrowUpRight size={18} /></a>
         </motion.nav>}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {installHelpOpen && <motion.div className="install-dialog-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setInstallHelpOpen(false)}>
+          <motion.section className="install-dialog" role="dialog" aria-modal="true" aria-labelledby="install-dialog-title" initial={{ opacity: 0, y: 18, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.98 }} onClick={(event) => event.stopPropagation()}>
+            <span className="install-dialog-mark"><Download size={19} /></span>
+            <p className="eyebrow">MATERUNI · KILIMANJARO</p>
+            <h2 id="install-dialog-title">{t.installTitle}</h2>
+            <p>{t.installHelp}</p>
+            <button className="button button-dark" type="button" onClick={() => setInstallHelpOpen(false)}>{t.installClose}</button>
+          </motion.section>
+        </motion.div>}
       </AnimatePresence>
 
       <section className="hero" aria-labelledby="hero-title" onPointerEnter={() => setHeroHovered(true)} onPointerLeave={() => setHeroHovered(false)}>

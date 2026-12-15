@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import "./materuni.css";
@@ -16,6 +16,15 @@ export const metadata: Metadata = {
   title: "Materuni — A Place to Feel | Kilimanjaro, Tanzania",
   description: "Discover Materuni Waterfalls and the highland landscapes of Kilimanjaro, Tanzania.",
   applicationName: "Materuni",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Materuni", statusBarStyle: "black-translucent" },
+  icons: {
+    icon: [
+      { url: "/materuni-app-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/materuni-app-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/materuni-app-apple.png", sizes: "180x180", type: "image/png" }],
+  },
   keywords: ["Materuni", "Materuni Waterfalls", "Kilimanjaro", "Tanzania", "Uru Mashariki"],
   openGraph: {
     title: "Meet you in Materuni",
@@ -23,6 +32,10 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary", title: "Meet you in Materuni" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#171411",
 };
 
 export default function RootLayout({

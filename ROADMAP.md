@@ -66,6 +66,7 @@ Status key: `[x]` complete and reviewed · `[ ]` not complete · `IN PROGRESS` a
 - [x] Add custom play/pause and sound controls without native time, volume slider, or overflow controls.
 - [x] Add a scroll-direction-aware header that hides on downward scroll and returns on upward scroll.
 - [x] Serve MapLibre's worker from a stable local URL to resolve the worker loading error under Next.js Turbopack.
+- [x] Add the Materuni installable web-app baseline: manifest, phone and desktop icons, install guidance in Swahili and English, service-worker caching, and an offline fallback that does not cache large video files.
 - [ ] Complete the Waterfalls page, visitor guide, story pages, and map experience.
 - [x] Add an initial Swahili and English homepage and language switch; local language review remains pending.
 - [ ] Complete search metadata, social sharing previews, accessibility, and media optimization.
@@ -75,6 +76,7 @@ Status key: `[x]` complete and reviewed · `[ ]` not complete · `IN PROGRESS` a
 - [ ] Review every factual claim and translation with the agreed local reviewers.
 - [ ] Review media consent, attribution requirements, captions, and corrections contact.
 - [ ] Review desktop, phone, tablet, keyboard access, reduced motion, and low-bandwidth behavior at the agreed target sizes.
+- [ ] Verify the install prompt and offline experience on Android, iOS, and desktop over the approved HTTPS domain before launch.
 - [ ] Confirm map attribution and a useful fallback if 3D data is unavailable.
 - [ ] Review production environment and domain configuration.
 - [ ] Prepare approved launch content and social sharing assets.

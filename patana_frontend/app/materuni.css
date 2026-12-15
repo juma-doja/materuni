@@ -297,6 +297,23 @@ button { color: inherit; }
   .story-option { transition: none; }
 }
 
+/* Materuni app installation */
+.header-install { display: inline-flex; align-items: center; gap: 7px; padding: 10px 13px; border: 1px solid rgba(255,250,240,.42); border-radius: 999px; background: rgba(23,20,17,.25); color: #fffaf0; font-size: 10px; font-weight: 700; cursor: pointer; transition: background .2s ease, border-color .2s ease, transform .2s ease; }
+.header-install:hover, .mobile-install:hover { border-color: var(--water); background: rgba(242,165,47,.13); transform: translateY(-1px); }
+.mobile-install { display: flex; align-items: center; gap: 13px; padding: 17px 0; border: 0; border-bottom: 1px solid rgba(255,255,255,.14); background: transparent; color: #fffaf0; font: 700 17px var(--font-jakarta), Arial, sans-serif; text-align: left; cursor: pointer; }
+.mobile-install svg:first-child { color: var(--water); }
+.mobile-install svg:last-child { margin-left: auto; color: var(--water); }
+.install-dialog-backdrop { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(13,12,10,.68); backdrop-filter: blur(12px); }
+.install-dialog { width: min(100%, 480px); padding: clamp(28px, 7vw, 46px); border: 1px solid rgba(255,250,240,.18); border-radius: 26px; background: #211d17; color: #fffaf0; box-shadow: 0 24px 90px rgba(0,0,0,.4); }
+.install-dialog-mark { width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: 27px; border: 1px solid rgba(242,165,47,.7); border-radius: 50%; color: var(--water); }
+.install-dialog .eyebrow { margin: 0 0 10px; color: var(--water); font-size: 9px; letter-spacing: .17em; }
+.install-dialog h2 { margin: 0 0 13px; font-size: clamp(28px, 6vw, 40px); line-height: 1.05; letter-spacing: -.05em; }
+.install-dialog > p:not(.eyebrow) { margin: 0; color: rgba(255,250,240,.76); font-size: 13px; line-height: 1.8; }
+.install-dialog .button { margin-top: 24px; cursor: pointer; }
+@media (max-width: 680px) { .header-install { display: none; } }
+@media (max-width: 900px) and (min-width: 681px) { .header-install { flex: 0 0 36px; width: 36px; height: 36px; justify-content: center; padding: 0; overflow: hidden; font-size: 0; } }
+@media (prefers-reduced-motion: reduce) { .header-install, .mobile-install { transition: none; } }
+
 /* MapLibre map: a real, movable Materuni map with the site's warm editorial controls. */
 .map-art { position: relative; isolation: isolate; overflow: hidden; background: #ded7c8; }
 .map-art::before, .map-art::after { display: none; }
